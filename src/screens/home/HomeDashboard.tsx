@@ -57,7 +57,7 @@ export const HomeDashboard: React.FC = () => {
     markRequestRead,
   } = useDemoStore();
 
-  const [filter, setFilter] = useState<'all' | 'fixed' | 'shared'>('all');
+  const [filter, setFilter] = useState<'all' | 'fixed' | 'shared' | 'demand'>('all');
   const [locSheet, setLocSheet] = useState(false);
   const [offlineSheet, setOfflineSheet] = useState(false);
   const [blockedSheet, setBlockedSheet] = useState(false);
@@ -77,12 +77,15 @@ export const HomeDashboard: React.FC = () => {
   const newCount = visibleRequests.filter((r) => r.status === 'new').length;
 
   const allCount = visibleRequests.length;
-  const fixedCount = visibleRequests.filter((r) => r.hire === 'fixed').length;
-  const sharedCount = visibleRequests.filter((r) => r.hire === 'shared').length;
+  const fixedCount = visibleRequests.filter((r) => r.kind === 'booking' && r.hire === 'fixed').length;
+  const sharedCount = visibleRequests.filter((r) => r.kind === 'booking' && r.hire === 'shared').length;
+  const demandCount = visibleRequests.filter((r) => r.kind === 'demand').length;
 
-  const filteredRequests = [...visibleRequests, ...expiredQuotes].filter((r) =>
-    filter === 'all' ? true : r.hire === filter,
-  );
+  const filteredRequests = [...visibleRequests, ...expiredQuotes].filter((r) => {
+    if (filter === 'all') return true;
+    if (filter === 'demand') return r.kind === 'demand';
+    return r.kind === 'booking' && r.hire === filter;
+  });
 
   const scheduledToday = trips.filter((tr) => tr.date === 'Today' && tr.status !== 'cancelled');
   const nextShared = scheduledToday.find((tr) => tr.hire === 'shared');
@@ -394,12 +397,13 @@ export const HomeDashboard: React.FC = () => {
               )}
 
               {/* Filter Chips */}
-              <div className="mb-3 flex gap-2">
+              <div className="no-scrollbar mb-3 flex gap-2 overflow-x-auto">
                 {(
                   [
                     ['all', `${t('all')} (${allCount})`],
                     ['fixed', `${t('fixed')} (${fixedCount})`],
                     ['shared', `${t('shared')} (${sharedCount})`],
+                    ['demand', `${t('demand')} (${demandCount})`],
                   ] as const
                 ).map(([key, label]) => (
                   <button
