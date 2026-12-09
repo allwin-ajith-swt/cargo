@@ -57,11 +57,7 @@ export const HomeDashboard: React.FC = () => {
     markRequestRead,
   } = useDemoStore();
 
-<<<<<<< HEAD
   const [filter, setFilter] = useState<'all' | 'fixed' | 'shared' | 'demand'>('all');
-=======
-  const [filter, setFilter] = useState<'all' | 'fixed' | 'shared'>('all');
->>>>>>> cargo/main
   const [locSheet, setLocSheet] = useState(false);
   const [offlineSheet, setOfflineSheet] = useState(false);
   const [blockedSheet, setBlockedSheet] = useState(false);
@@ -81,7 +77,6 @@ export const HomeDashboard: React.FC = () => {
   const newCount = visibleRequests.filter((r) => r.status === 'new').length;
 
   const allCount = visibleRequests.length;
-<<<<<<< HEAD
   const fixedCount = visibleRequests.filter((r) => r.kind === 'booking' && r.hire === 'fixed').length;
   const sharedCount = visibleRequests.filter((r) => r.kind === 'booking' && r.hire === 'shared').length;
   const demandCount = visibleRequests.filter((r) => r.kind === 'demand').length;
@@ -91,14 +86,6 @@ export const HomeDashboard: React.FC = () => {
     if (filter === 'demand') return r.kind === 'demand';
     return r.kind === 'booking' && r.hire === filter;
   });
-=======
-  const fixedCount = visibleRequests.filter((r) => r.hire === 'fixed').length;
-  const sharedCount = visibleRequests.filter((r) => r.hire === 'shared').length;
-
-  const filteredRequests = [...visibleRequests, ...expiredQuotes].filter((r) =>
-    filter === 'all' ? true : r.hire === filter,
-  );
->>>>>>> cargo/main
 
   const scheduledToday = trips.filter((tr) => tr.date === 'Today' && tr.status !== 'cancelled');
   const nextShared = scheduledToday.find((tr) => tr.hire === 'shared');
@@ -410,20 +397,13 @@ export const HomeDashboard: React.FC = () => {
               )}
 
               {/* Filter Chips */}
-<<<<<<< HEAD
               <div className="no-scrollbar mb-3 flex gap-2 overflow-x-auto">
-=======
-              <div className="mb-3 flex gap-2">
->>>>>>> cargo/main
                 {(
                   [
                     ['all', `${t('all')} (${allCount})`],
                     ['fixed', `${t('fixed')} (${fixedCount})`],
                     ['shared', `${t('shared')} (${sharedCount})`],
-<<<<<<< HEAD
                     ['demand', `${t('demand')} (${demandCount})`],
-=======
->>>>>>> cargo/main
                   ] as const
                 ).map(([key, label]) => (
                   <button
