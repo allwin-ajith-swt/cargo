@@ -47,7 +47,7 @@ export const CreateTripScreen: React.FC = () => {
     };
   })();
 
-  const [hire, setHire] = useState<HireType>(editing?.hire ?? 'shared');
+  const [hire] = useState<HireType>(editing?.hire ?? 'shared');
   const [category, setCategory] = useState(editing?.category ?? 'General goods');
   const [capacityKg, setCapacityKg] = useState(
     String(editing?.capacityKg ?? (vehicle?.capacityTons ?? 5.5) * 1000),
@@ -129,11 +129,18 @@ export const CreateTripScreen: React.FC = () => {
 
   return (
     <div className="flex min-h-full flex-col bg-[#F4F6F9] animate-slide-in-right">
-      <div className="flex items-center gap-3 bg-[#0A2472] px-4 py-4 text-white">
-        <button onClick={() => navigate(-1)} className="rounded-full p-1 hover:bg-white/10">
-          <ArrowLeft className="h-5 w-5" />
-        </button>
-        <h1 className="text-[18px] font-bold">{isEdit ? 'Edit Trip' : 'Create Trip'}</h1>
+      <div className="flex items-center justify-between bg-[#0A2472] px-4 py-4 text-white">
+        <div className="flex items-center gap-3">
+          <button onClick={() => navigate(-1)} className="rounded-full p-1 hover:bg-white/10">
+            <ArrowLeft className="h-5 w-5" />
+          </button>
+          <h1 className="text-[18px] font-bold">
+            {isEdit ? 'Edit Shared Trip' : 'Create Shared Trip'}
+          </h1>
+        </div>
+        <span className="rounded-full bg-[#EFF8FF] px-2.5 py-0.5 text-[11px] font-bold text-[#175CD3]">
+          {t('sharedHire')}
+        </span>
       </div>
 
       <div className="flex-1 space-y-3 p-4 pb-24">
@@ -154,30 +161,7 @@ export const CreateTripScreen: React.FC = () => {
           </div>
         )}
 
-        {/* Hire Type Segment (locked while editing) */}
-        <div
-          className={`flex rounded-2xl border border-[#E4E7EC] bg-white p-1.5 shadow-sm ${
-            isEdit ? 'opacity-60' : ''
-          }`}
-        >
-          {(
-            [
-              ['shared', t('sharedHire')],
-              ['fixed', t('fixedHire')],
-            ] as const
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              disabled={isEdit}
-              onClick={() => setHire(key)}
-              className={`h-11 flex-1 rounded-xl text-[13px] font-bold transition ${
-                hire === key ? 'bg-[#0A2472] text-white' : 'text-[#475467]'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        {/* Shared Hire Form (Fixed Hire is automatic via Home Dashboard toggle) */}
 
         {hire === 'fixed' ? (
           /* Fixed Hire: Live location + Active immediately (no stand points!) */
@@ -223,15 +207,42 @@ export const CreateTripScreen: React.FC = () => {
               </div>
 
               <div>
-                <label className="mb-1 block text-[12px] font-bold text-[#475467]">
-                  Available Capacity (kg) *
+                <p className="mb-1 text-[14px] font-bold text-[#0A2472]">
+                  Available Capacity for Today <span className="text-[#D92D20]">*</span>
+                </p>
+                <label className="mb-1.5 block text-[12px] font-semibold text-[#101828]">
+                  Available for booking today (kg)
                 </label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   value={capacityKg}
                   onChange={(e) => setCapacityKg(e.target.value)}
-                  className={`${inputCls} font-bold ${capacityError ? 'border-[#D92D20]' : ''}`}
+                  placeholder="Enter available capacity"
+                  className={`${inputCls} !bg-[#F2F4F7] font-semibold ${
+                    capacityError ? '!border-[#D92D20]' : '!border-[#D0D5DD]'
+                  }`}
                 />
+                {Number(capacityKg) > 0 && (() => {
+                  const maxCap = (vehicle?.capacityTons ?? 5.5) * 1000;
+                  const avail = Math.min(maxCap, Math.max(0, Number(capacityKg)));
+                  const rem = Math.max(0, maxCap - avail);
+                  const pct = Math.min(100, Math.round((avail / Math.max(1, maxCap)) * 100));
+                  return (
+                    <div className="mt-2.5">
+                      <div className="mb-1.5 flex justify-between text-[12px] font-semibold text-[#101828]">
+                        <span>Available: {avail.toLocaleString('en-IN')} kg</span>
+                        <span>Remaining: {rem.toLocaleString('en-IN')} kg</span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-[#E4E7EC]">
+                        <div
+                          className="h-full rounded-full bg-[#0A2472] transition-all"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
                 {capacityError && (
                   <p className="mt-1 text-[11px] font-semibold text-[#D92D20]">{capacityError}</p>
                 )}

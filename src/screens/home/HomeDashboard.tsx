@@ -63,6 +63,7 @@ export const HomeDashboard: React.FC = () => {
   const [blockedSheet, setBlockedSheet] = useState(false);
   const [actionSheet, setActionSheet] = useState(false);
   const [payItem, setPayItem] = useState<string | null>(null);
+  const [radiusDemand, setRadiusDemand] = useState<TripRequest | null>(null);
 
   const now = useNow(1000);
   const unreadNotifs = notifications.filter((n) => n.unread).length;
@@ -441,7 +442,14 @@ export const HomeDashboard: React.FC = () => {
                         markRequestRead(req.id);
                         navigate(`/request/${req.id}`);
                       }}
-                      onPublishDemand={() => publishDemand(req.id)}
+                      onPublishDemand={() => {
+                        const currentRadius = useDemoStore.getState().pricing.fixedHire.serviceRadius ?? 10;
+                        if (req.pickupAwayKm > currentRadius) {
+                          setRadiusDemand(req);
+                        } else {
+                          publishDemand(req.id);
+                        }
+                      }}
                       onDismissDemand={() => dismissDemand(req.id)}
                     />
                   ))}
@@ -639,6 +647,51 @@ export const HomeDashboard: React.FC = () => {
                 <ChevronRight className="h-4 w-4 text-[#667085]" />
               </div>
             ))}
+          </div>
+        )}
+      </BottomSheet>
+
+      <BottomSheet
+        open={Boolean(radiusDemand)}
+        onClose={() => setRadiusDemand(null)}
+        title={`Customer is ${radiusDemand?.pickupAwayKm ?? 0} km away`}
+      >
+        {radiusDemand && (
+          <div>
+            <p className="mb-4 text-[13px] text-[#475467]">
+              Your service radius is currently{' '}
+              <span className="font-bold text-[#101828]">
+                {useDemoStore.getState().pricing.fixedHire.serviceRadius ?? 10} km
+              </span>
+              , so this customer won&apos;t be notified. Expand your radius to{' '}
+              <span className="font-bold text-[#027A48]">
+                {Math.ceil(radiusDemand.pickupAwayKm)} km
+              </span>{' '}
+              and publish?
+            </p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setRadiusDemand(null)}
+                className="h-12 flex-1 rounded-xl border border-[#E4E7EC] font-bold text-[#475467]"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => {
+                  const newRadius = Math.ceil(radiusDemand.pickupAwayKm);
+                  const fh = useDemoStore.getState().pricing.fixedHire;
+                  useDemoStore.getState().saveFixedHire({
+                    ...fh,
+                    serviceRadius: newRadius,
+                  });
+                  publishDemand(radiusDemand.id);
+                  setRadiusDemand(null);
+                }}
+                className="h-12 flex-[2] rounded-xl bg-[#FFBA08] px-3 text-[13px] font-bold text-[#1A1A1A]"
+              >
+                Update to {Math.ceil(radiusDemand.pickupAwayKm)} km &amp; Publish
+              </button>
+            </div>
           </div>
         )}
       </BottomSheet>

@@ -146,7 +146,7 @@ export const CargoSettingsScreen: React.FC = () => {
                   </p>
                 </div>
               </div>
-              <Pill variant="fixed">FIXED HIRE</Pill>
+              <Pill variant="fixed" className="shrink-0 whitespace-nowrap">FIXED HIRE</Pill>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -241,9 +241,12 @@ export const CargoSettingsScreen: React.FC = () => {
           </div>
 
           {/* 2. SHARED HIRE PRICING */}
-          <p className="px-1 text-[12px] font-bold uppercase tracking-wider text-[#667085]">
-            SHARED HIRE PRICING
-          </p>
+          <div className="flex items-center justify-between px-1 pt-1">
+            <p className="text-[12px] font-bold uppercase tracking-wider text-[#667085]">
+              {t('sharedHirePricing')}
+            </p>
+            <Pill variant="shared" className="shrink-0 whitespace-nowrap">SHARED HIRE</Pill>
+          </div>
 
           {/* A. Loading & Unloading Charges */}
           <div className="rounded-2xl border border-[#E4E7EC] bg-white p-4 shadow-sm">

@@ -99,7 +99,7 @@ export interface TripRequest {
 export interface ScheduledTrip {
   id: string;
   hire: HireType;
-  status: 'scheduled' | 'active' | 'cancelled';
+  status: 'scheduled' | 'active' | 'draft' | 'cancelled';
   route: string;
   via?: string;
   date: string; // e.g. 'Today' or '08 Dec 2026'

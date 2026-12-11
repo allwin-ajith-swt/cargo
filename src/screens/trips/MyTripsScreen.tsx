@@ -145,8 +145,12 @@ export const MyTripsScreen: React.FC = () => {
                 <Pill variant={tr.hire}>
                   {tr.hire === 'fixed' ? t('fixedHire') : t('sharedHire')}
                 </Pill>
-                <Pill variant="verified">
-                  {tr.status === 'active' ? 'Active' : 'Scheduled'}
+                <Pill variant={tr.status === 'draft' ? 'new' : 'verified'}>
+                  {tr.status === 'active'
+                    ? 'Active'
+                    : tr.status === 'draft'
+                      ? 'Draft'
+                      : 'Scheduled'}
                 </Pill>
               </div>
 
@@ -164,8 +168,26 @@ export const MyTripsScreen: React.FC = () => {
 
               <p className="mt-2 text-[12px] text-[#475467]">
                 {tr.date} · {tr.startTime} · {tr.capacityKg.toLocaleString('en-IN')} kg
-                {tr.hire === 'shared' ? ` (${tr.bookedKg.toLocaleString('en-IN')} booked)` : ''}
               </p>
+
+              {tr.hire === 'shared' && (
+                <div className="mt-2">
+                  <div className="mb-1 flex justify-between text-[11px] font-bold text-[#475467]">
+                    <span>Capacity</span>
+                    <span>
+                      {tr.bookedKg.toLocaleString('en-IN')} / {tr.capacityKg.toLocaleString('en-IN')} kg
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                    <div
+                      className="h-full bg-[#3B82F6]"
+                      style={{
+                        width: `${Math.min(100, Math.round((tr.bookedKg / Math.max(1, tr.capacityKg)) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
 
               <div className="mt-3 flex gap-2.5">
                 <button
